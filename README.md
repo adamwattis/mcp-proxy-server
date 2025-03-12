@@ -7,6 +7,10 @@ An MCP proxy server that aggregates and serves multiple MCP resource servers thr
 - Handle routing of requests to appropriate backend servers
 - Aggregate responses from multiple sources
 
+<a href="https://glama.ai/mcp/servers/5weyukvrvq">
+  <img width="380" height="200" src="https://glama.ai/mcp/servers/5weyukvrvq/badge" alt="Proxy Server MCP server" />
+</a>
+
 ## Features
 
 ### Resource Management
