@@ -11,22 +11,30 @@
 
 import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
 import { createServer } from "./mcp-proxy.js";
+import { loadConfig } from "./config.js";
+import { createClients } from "./client.js";
 
 async function main() {
   const transport = new StdioServerTransport();
-  const { server, cleanup } = await createServer();
+  const config = await loadConfig();
+  const clients = await createClients(config.servers);
+  const { server, cleanup } = await createServer(clients);
 
-  await server.connect(transport);
+  const gracefulShutdown = async (signal) => {
+    await transport.close();
+    await server.close();
+    await cleanup();
+    await Promise.all(clients.map(({cleanup}) => cleanup()));
+  };
 
   // Cleanup on exit
-  process.on("SIGINT", async () => {
-    await cleanup();
-    await server.close();
-    process.exit(0);
-  });
+  process.on("SIGINT", gracefulShutdown);
+  process.on("SIGTERM", gracefulShutdown);
+
+  await server.connect(transport);
 }
 
 main().catch((error) => {
   console.error("Server error:", error);
   process.exit(1);
-});
+})
