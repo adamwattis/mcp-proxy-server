@@ -48,11 +48,21 @@ Example config structure:
       "transport": {
         "command": "server2-command",
         "args": ["--option1", "value1"],
+        "envs": {
+          "SECRET_API_KEY": "SECRET_API_VALUE"
+        }
+      }
+    },
+    {
+      "name": "Server 3",
+      "transport": {
+        "command": "server3-command",
+        "args": ["--option1", "value1"],
         "env": ["SECRET_API_KEY"]
       }
     },
     {
-      "name": "Example Server 3",
+      "name": "Example Server 4",
       "transport": {
         "type": "sse",
         "url": "http://localhost:8080/sse"

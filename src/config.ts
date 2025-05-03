@@ -1,20 +1,20 @@
-import { readFile } from 'fs/promises';
-import { resolve } from 'path';
-
+import { readFile } from "fs/promises";
+import { resolve } from "path";
 
 export type TransportConfigStdio = {
-  type?: 'stdio'
+  type?: "stdio";
   command: string;
   args?: string[];
-  env?: string[]
-}
+  env?: string[];
+  envs?: Record<string, string>;
+};
 
 export type TransportConfigSSE = {
-  type: 'sse'
-  url: string
-}
+  type: "sse";
+  url: string;
+};
 
-export type TransportConfig = TransportConfigSSE | TransportConfigStdio
+export type TransportConfig = TransportConfigSSE | TransportConfigStdio;
 export interface ServerConfig {
   name: string;
   transport: TransportConfig;
@@ -26,12 +26,13 @@ export interface Config {
 
 export const loadConfig = async (): Promise<Config> => {
   try {
-    const configPath = resolve(process.cwd(), 'config.json');
-    const fileContents = await readFile(configPath, 'utf-8');
+    const configPath =
+      process.env.MCP_CONFIG_PATH || resolve(process.cwd(), "config.json");
+    const fileContents = await readFile(configPath, "utf-8");
     return JSON.parse(fileContents);
   } catch (error) {
-    console.error('Error loading config.json:', error);
+    console.error("Error loading config.json:", error);
     // Return empty config if file doesn't exist
     return { servers: [] };
   }
-}; 
+};
