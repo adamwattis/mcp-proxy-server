@@ -33,7 +33,32 @@ The server requires a JSON configuration file that specifies the MCP servers to 
 cp config.example.json config.json
 ```
 
-Example config structure:
+### MCP-Style Configuration (Recommended)
+
+The proxy server now supports the standard MCP configuration format used by Claude, Cursor, and other MCP clients. This makes it easier to copy and paste existing configurations:
+
+```json
+{
+  "mcpServers": {
+    "server1": {
+      "command": "/path/to/server1/build/index.js"
+    },
+    "server2": {
+      "command": "server2-command",
+      "args": ["--option1", "value1"],
+      "env": ["SECRET_API_KEY"]
+    },
+    "server3": {
+      "url": "http://localhost:8080/sse"
+    }
+  }
+}
+```
+
+### Legacy Configuration Format
+
+For backward compatibility, the original configuration format is still supported:
+
 ```json
 {
   "servers": [
@@ -61,6 +86,42 @@ Example config structure:
   ]
 }
 ```
+
+### Configuration Notes
+
+- **MCP-Style Format**: Server names are defined as object keys, and transport configuration is flattened
+- **SSE Servers**: Use the `url` property directly (no need to specify `type: "sse"`)
+- **Stdio Servers**: Use `command`, `args`, and `env` properties directly
+- **Environment Variables**: The `env` array lists environment variable names to pass to the server process
+- **Tool Filtering**: Use the optional `tools` array to specify which tools to expose from each server
+
+### Tool Filtering
+
+You can control which tools are exposed from each server by adding a `tools` array to the server configuration. This is useful when you want to:
+
+- Limit the tools available to clients for security or simplicity
+- Avoid tool name conflicts between servers
+- Create focused configurations for specific use cases
+
+**Example with tool filtering:**
+```json
+{
+  "mcpServers": {
+    "puppeteer": {
+      "command": "npx",
+      "args": ["-y", "@modelcontextprotocol/server-puppeteer"],
+      "tools": ["puppeteer_navigate", "puppeteer_screenshot"]
+    },
+    "filesystem": {
+      "command": "npx",
+      "args": ["-y", "@modelcontextprotocol/server-filesystem"],
+      "tools": ["read_file", "write_file"]
+    }
+  }
+}
+```
+
+If the `tools` array is omitted or empty, all tools from the server will be exposed.
 
 The config file must be provided when running the server:
 ```bash

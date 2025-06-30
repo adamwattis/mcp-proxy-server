@@ -9,6 +9,7 @@ export interface ConnectedClient {
   client: Client;
   cleanup: () => Promise<void>;
   name: string;
+  allowedTools?: string[]; // Optional list of tool names to expose
 }
 
 const createClient = (server: ServerConfig): { client: Client | undefined, transport: Transport | undefined } => {
@@ -71,9 +72,42 @@ export const createClients = async (servers: ServerConfig[]): Promise<ConnectedC
         await client.connect(transport);
         console.log(`Connected to server: ${server.name}`);
 
+        // Fetch and display tools for this server
+        try {
+          const toolsResult = await client.listTools();
+          console.log(`\n📋 Tools available from ${server.name}:`);
+          if (toolsResult.tools && toolsResult.tools.length > 0) {
+            // Apply tool filtering if specified
+            let filteredTools = toolsResult.tools;
+            if (server.tools && server.tools.length > 0) {
+              filteredTools = toolsResult.tools.filter(tool =>
+                server.tools!.includes(tool.name)
+              );
+              console.log(`   Filtered: ${filteredTools.length}/${toolsResult.tools.length} tools (only showing configured tools)`);
+            }
+
+            filteredTools.forEach((tool, index) => {
+              console.log(`  ${index + 1}. ${tool.name}`);
+              if (tool.description) {
+                console.log(`     Description: ${tool.description}`);
+              }
+              if (tool.inputSchema) {
+                console.log(`     Input Schema: ${JSON.stringify(tool.inputSchema, null, 2).split('\n').join('\n     ')}`);
+              }
+              console.log('');
+            });
+          } else {
+            console.log(`  No tools available from ${server.name}`);
+          }
+          console.log(`Total tools from ${server.name}: ${toolsResult.tools?.length || 0}\n`);
+        } catch (toolError) {
+          console.error(`Failed to fetch tools from ${server.name}:`, toolError);
+        }
+
         clients.push({
           client,
           name: server.name,
+          allowedTools: server.tools,
           cleanup: async () => {
             await transport.close();
           }
