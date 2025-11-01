@@ -18,11 +18,13 @@
     "dev": "nodemon --watch 'src/**' --ext 'ts,json' --ignore 'src/**/*.spec.ts' --exec 'tsx src/index.ts'",
     "dev:sse": "nodemon --watch 'src/**' --ext 'ts,json' --ignore 'src/**/*.spec.ts' --exec 'tsx src/sse.ts'",
     "build": "tsc && node -e \"require('fs').chmodSync('build/index.js', '755')\"",
-    "prepare": "npm run build",
+    "prepare": "husky",
     "watch": "tsc --watch",
     "inspector": "npx @modelcontextprotocol/inspector build/index.js",
     "lsmcp:init": "npx @mizchi/lsmcp init -p typescript",
-    "lsmcp:index": "npx @mizchi/lsmcp index -p typescript"
+    "lsmcp:index": "npx @mizchi/lsmcp index -p typescript",
+    "commit": "cz",
+    "test": "echo \"Tests not yet implemented\" && exit 0"
   },
   "dependencies": {
     "@modelcontextprotocol/sdk": "0.6.0",
@@ -33,6 +35,8 @@
     "zod-to-json-schema": "^3.23.5"
   },
   "devDependencies": {
+    "@commitlint/cli": "^20.1.0",
+    "@commitlint/config-conventional": "^20.0.0",
     "@semantic-release/changelog": "^6.0.3",
     "@semantic-release/commit-analyzer": "^13.0.1",
     "@semantic-release/git": "^10.0.1",
@@ -41,6 +45,9 @@
     "@semantic-release/release-notes-generator": "^14.1.0",
     "@types/express": "^5.0.0",
     "@types/node": "^20.11.24",
+    "commitizen": "^4.3.1",
+    "cz-conventional-changelog": "^3.3.0",
+    "husky": "^9.1.7",
     "nodemon": "^3.1.9",
     "semantic-release": "^25.0.1",
     "tsx": "^4.19.2",
