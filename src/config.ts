@@ -12,6 +12,7 @@ export type TransportConfigStdio = {
 export type TransportConfigSSE = {
   type: 'sse'
   url: string
+  headers?: Record<string, string>
 }
 
 export type TransportConfig = TransportConfigSSE | TransportConfigStdio
