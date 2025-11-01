@@ -1,3 +1,13 @@
+# [1.0.0-beta.2](https://github.com/growthspace-engineering/gs-mcp-redactor/compare/v1.0.0-beta.1...v1.0.0-beta.2) (2025-11-01)
+
+
+### Bug Fixes
+
+* **build:** disable husky hooks in CI environments ([aefda4f](https://github.com/growthspace-engineering/gs-mcp-redactor/commit/aefda4f5980f86d87f04510d2a9f0e807a335df4))
+* **ci:** add packages:write permission and create .npmrc for semantic-release ([6703e9c](https://github.com/growthspace-engineering/gs-mcp-redactor/commit/6703e9c0addd7b327538145a38651ba64371fb6a))
+* **ci:** configure npm authentication for GitHub Packages ([c2b7653](https://github.com/growthspace-engineering/gs-mcp-redactor/commit/c2b765359e296ededa44a185ddfb38b8128f1d66))
+* **ci:** remove duplicate line and use GITHUB_TOKEN only ([4f5d4ff](https://github.com/growthspace-engineering/gs-mcp-redactor/commit/4f5d4ffbe21d433fd00c4c3e4450a4b2c2b1af42))
+
 # 1.0.0-beta.1 (2025-11-01)
 
 

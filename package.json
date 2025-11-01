@@ -1,6 +1,6 @@
 {
   "name": "@growthspace-engineering/gs-mcp-redactor",
-  "version": "1.0.0-beta.1",
+  "version": "1.0.0-beta.2",
   "author": "Adam Wattis",
   "license": "MIT",
   "description": "An MCP proxy server with PII redaction capabilities that aggregates and serves multiple MCP resource servers through a single interface",
