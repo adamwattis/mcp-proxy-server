@@ -119,7 +119,7 @@ jobs:
               echo "|--------|----------|" >> $GITHUB_STEP_SUMMARY
               node -e "const s=require('./coverage/coverage-summary.json'); const t=s.total; console.log(\`| **Statements** | \${t.statements.pct}% |\`); console.log(\`| **Branches** | \${t.branches.pct}% |\`); console.log(\`| **Functions** | \${t.functions.pct}% |\`); console.log(\`| **Lines** | \${t.lines.pct}% |\`);" >> $GITHUB_STEP_SUMMARY
               echo "" >> $GITHUB_STEP_SUMMARY
-              echo "ℹ️ Base branch coverage not available. Showing PR coverage only." >> $GITHUB_STEP_SUMMARY
+              echo "ℹ️ Base branch coverage not available yet (first PR or base branch hasn't run coverage). Showing PR coverage only." >> $GITHUB_STEP_SUMMARY
             fi
           fi
           
@@ -181,7 +181,7 @@ jobs:
                   coverageSummary += `| **Branches** | ${prTotals.branches.pct}% |\n`;
                   coverageSummary += `| **Functions** | ${prTotals.functions.pct}% |\n`;
                   coverageSummary += `| **Lines** | ${prTotals.lines.pct}% |\n`;
-                  coverageSummary += `\nℹ️ Base branch coverage not available. Showing PR coverage only.\n`;
+                  coverageSummary += `\nℹ️ Base branch coverage not available yet (first PR or base branch hasn't run coverage). Showing PR coverage only.\n`;
                 }
                 
                 coverageSummary += `\n📁 Coverage reports available in workflow artifacts.\n`;
