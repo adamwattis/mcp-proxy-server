@@ -13,6 +13,7 @@ jobs:
       contents: write
       issues: write
       pull-requests: write
+      packages: write
 
     steps:
       - name: Checkout code
@@ -37,6 +38,11 @@ jobs:
 
       - name: Run tests
         run: npm test
+
+      - name: Configure npm for GitHub Packages
+        run: |
+          echo "@growthspace-engineering:registry=https://npm.pkg.github.com" >> .npmrc
+          echo "//npm.pkg.github.com/:_authToken=${{ secrets.GITHUB_TOKEN }}" >> .npmrc
 
       - name: Release
         env:
