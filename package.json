@@ -28,9 +28,9 @@
     "lsmcp:init": "npx @mizchi/lsmcp init -p typescript",
     "lsmcp:index": "npx @mizchi/lsmcp index -p typescript",
     "commit": "cz",
-    "test": "jest --passWithNoTests",
-    "test:watch": "jest --watch",
-    "test:cov": "jest --coverage"
+    "test": "NODE_OPTIONS=--experimental-vm-modules jest --passWithNoTests",
+    "test:watch": "NODE_OPTIONS=--experimental-vm-modules jest --watch",
+    "test:cov": "NODE_OPTIONS=--experimental-vm-modules jest --coverage"
   },
   "dependencies": {
     "@modelcontextprotocol/sdk": "0.6.0",

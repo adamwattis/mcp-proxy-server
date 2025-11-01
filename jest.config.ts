@@ -14,6 +14,9 @@ const config: Config = {
       'ts-jest',
       {
         useESM: true,
+        tsconfig: {
+          isolatedModules: true,
+        },
       },
     ],
   },
