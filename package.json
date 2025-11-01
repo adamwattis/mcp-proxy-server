@@ -24,7 +24,9 @@
     "lsmcp:init": "npx @mizchi/lsmcp init -p typescript",
     "lsmcp:index": "npx @mizchi/lsmcp index -p typescript",
     "commit": "cz",
-    "test": "echo \"Tests not yet implemented\" && exit 0"
+    "test": "jest --passWithNoTests",
+    "test:watch": "jest --watch",
+    "test:cov": "jest --coverage"
   },
   "dependencies": {
     "@modelcontextprotocol/sdk": "0.6.0",
@@ -44,12 +46,15 @@
     "@semantic-release/npm": "^13.1.1",
     "@semantic-release/release-notes-generator": "^14.1.0",
     "@types/express": "^5.0.0",
+    "@types/jest": "^30.0.0",
     "@types/node": "^20.11.24",
     "commitizen": "^4.3.1",
     "cz-conventional-changelog": "^3.3.0",
     "husky": "^9.1.7",
+    "jest": "^30.2.0",
     "nodemon": "^3.1.9",
     "semantic-release": "^25.0.1",
+    "ts-jest": "^29.4.5",
     "tsx": "^4.19.2",
     "typescript": "^5.3.3"
   }
