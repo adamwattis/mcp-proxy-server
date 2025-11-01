@@ -18,7 +18,9 @@
     [
       "@semantic-release/npm",
       {
-        "npmPublish": true
+        "npmPublish": true,
+        "pkgRoot": ".",
+        "registry": "https://npm.pkg.github.com"
       }
     ],
     [

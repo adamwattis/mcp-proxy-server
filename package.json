@@ -5,6 +5,7 @@
   "license": "MIT",
   "description": "An MCP proxy server with PII redaction capabilities that aggregates and serves multiple MCP resource servers through a single interface",
   "publishConfig": {
+    "registry": "https://npm.pkg.github.com",
     "access": "public"
   },
   "engines": {
@@ -58,6 +59,7 @@
     "nodemon": "^3.1.9",
     "semantic-release": "^25.0.1",
     "ts-jest": "^29.4.5",
+    "ts-node": "^10.9.2",
     "tsx": "^4.19.2",
     "typescript": "^5.3.3"
   }
