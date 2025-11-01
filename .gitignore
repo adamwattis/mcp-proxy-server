@@ -5,6 +5,9 @@ build/
 *.db
 config.json
 
+# macOS
+.DS_Store
+
 # LSMCP cache
 .lsmcp/cache/
 
