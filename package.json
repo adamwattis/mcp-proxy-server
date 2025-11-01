@@ -1,10 +1,12 @@
 {
-  "name": "mcp-proxy-server",
+  "name": "@growthspace-engineering/gs-mcp-redactor",
   "version": "0.1.0",
   "author": "Adam Wattis",
   "license": "MIT",
-  "description": "An MCP proxy server that aggregates and serves multiple MCP resource servers through a single interface",
-  "private": true,
+  "description": "An MCP proxy server with PII redaction capabilities that aggregates and serves multiple MCP resource servers through a single interface",
+  "publishConfig": {
+    "access": "public"
+  },
   "type": "module",
   "bin": {
     "mcp-proxy-server": "./build/index.js"
@@ -31,9 +33,16 @@
     "zod-to-json-schema": "^3.23.5"
   },
   "devDependencies": {
+    "@semantic-release/changelog": "^6.0.3",
+    "@semantic-release/commit-analyzer": "^13.0.1",
+    "@semantic-release/git": "^10.0.1",
+    "@semantic-release/github": "^12.0.1",
+    "@semantic-release/npm": "^13.1.1",
+    "@semantic-release/release-notes-generator": "^14.1.0",
     "@types/express": "^5.0.0",
     "@types/node": "^20.11.24",
     "nodemon": "^3.1.9",
+    "semantic-release": "^25.0.1",
     "tsx": "^4.19.2",
     "typescript": "^5.3.3"
   }
