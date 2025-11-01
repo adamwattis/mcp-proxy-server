@@ -20,7 +20,7 @@ describe('HTTPClientTransport', () => {
     it('should throw error if not connected', async () => {
       const transport = new HTTPClientTransport(mockUrl);
       const message = {
-        jsonrpc: '2.0',
+        jsonrpc: '2.0' as const,
         id: 1,
         method: 'test',
       };
