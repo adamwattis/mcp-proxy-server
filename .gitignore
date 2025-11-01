@@ -4,3 +4,6 @@ build/
 .env*
 *.db
 config.json
+
+# LSMCP cache
+.lsmcp/cache/

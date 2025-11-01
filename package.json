@@ -18,7 +18,9 @@
     "build": "tsc && node -e \"require('fs').chmodSync('build/index.js', '755')\"",
     "prepare": "npm run build",
     "watch": "tsc --watch",
-    "inspector": "npx @modelcontextprotocol/inspector build/index.js"
+    "inspector": "npx @modelcontextprotocol/inspector build/index.js",
+    "lsmcp:init": "npx @mizchi/lsmcp init -p typescript",
+    "lsmcp:index": "npx @mizchi/lsmcp index -p typescript"
   },
   "dependencies": {
     "@modelcontextprotocol/sdk": "0.6.0",

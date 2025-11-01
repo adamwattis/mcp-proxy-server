@@ -1,0 +1,25 @@
+{
+  "mcpServers": {
+    "lsmcp": {
+      "command": "npx",
+      "args": [
+        "-y",
+        "@mizchi/lsmcp",
+        "-p",
+        "typescript"
+      ],
+      "workingDirectory": ".",
+      "env": {
+        "NODE_OPTIONS": "--max-old-space-size=4096"
+      }
+    },
+    "proxied-github": {
+      "command": "npx",
+      "args": [
+        "mcp-remote",
+        "http://localhost:8083/github/"
+      ]
+    }
+  }
+}
+
