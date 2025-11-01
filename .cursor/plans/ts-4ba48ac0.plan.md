@@ -111,7 +111,7 @@ For each slice:
 - [x] Add Jest (ts-jest) config and scripts
 - [x] Add GitHub Action: PR tests with coverage artifact
 - [x] Add GitHub Action: release on push to beta/main
-- [ ] Implement streamable HTTP client transport with headers
+- [x] Implement streamable HTTP client transport with headers
 - [x] Implement ${VAR} expansion in headers/args/url
 - [ ] Serve per-client subroutes with Bearer auth middleware
 - [ ] Implement allow/block tool filter per upstream
