@@ -27,12 +27,94 @@ jobs:
         run: npm test
 
       - name: Run tests with coverage
+        id: coverage
         run: npm run test:cov
 
+      - name: Generate coverage summary
+        run: |
+          echo "## 📊 Test Coverage Summary" >> $GITHUB_STEP_SUMMARY
+          echo "" >> $GITHUB_STEP_SUMMARY
+          if [ -f coverage/coverage-summary.json ]; then
+            echo "### Overall Coverage" >> $GITHUB_STEP_SUMMARY
+            echo "" >> $GITHUB_STEP_SUMMARY
+            echo "| Metric | Coverage |" >> $GITHUB_STEP_SUMMARY
+            echo "|--------|----------|" >> $GITHUB_STEP_SUMMARY
+            node -e "const s=require('./coverage/coverage-summary.json'); const t=s.total; console.log(\`| **Statements** | \${t.statements.pct}% |\`); console.log(\`| **Branches** | \${t.branches.pct}% |\`); console.log(\`| **Functions** | \${t.functions.pct}% |\`); console.log(\`| **Lines** | \${t.lines.pct}% |\`);" >> $GITHUB_STEP_SUMMARY
+          else
+            echo '```' >> $GITHUB_STEP_SUMMARY
+            npm run test:cov -- --coverageReporters=text-summary 2>&1 | tail -20 >> $GITHUB_STEP_SUMMARY
+            echo '```' >> $GITHUB_STEP_SUMMARY
+          fi
+          echo "" >> $GITHUB_STEP_SUMMARY
+          echo "📁 Coverage reports available in the artifacts below." >> $GITHUB_STEP_SUMMARY
+
       - name: Upload coverage reports
-        uses: codecov/codecov-action@v4
+        uses: actions/upload-artifact@v4
         with:
-          token: ${{ secrets.CODECOV_TOKEN }}
-          files: ./coverage/lcov.info
-          fail_ci_if_error: false
+          name: coverage-report
+          path: coverage/
+          retention-days: 7
+
+      - name: Comment PR with coverage
+        if: github.event_name == 'pull_request'
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const fs = require('fs');
+            const path = require('path');
+            
+            // Read coverage summary
+            let coverageSummary = '## 📊 Test Coverage Summary\n\n';
+            
+            try {
+              // Try to read text summary if available
+              const coveragePath = path.join(process.cwd(), 'coverage');
+              const files = fs.readdirSync(coveragePath);
+              
+              if (files.includes('coverage-summary.json')) {
+                const summary = JSON.parse(fs.readFileSync(path.join(coveragePath, 'coverage-summary.json'), 'utf8'));
+                const totals = summary.total;
+                
+                coverageSummary += `### Overall Coverage\n\n`;
+                coverageSummary += `| Metric | Coverage |\n`;
+                coverageSummary += `|--------|----------|\n`;
+                coverageSummary += `| **Statements** | ${totals.statements.pct}% |\n`;
+                coverageSummary += `| **Branches** | ${totals.branches.pct}% |\n`;
+                coverageSummary += `| **Functions** | ${totals.functions.pct}% |\n`;
+                coverageSummary += `| **Lines** | ${totals.lines.pct}% |\n`;
+                coverageSummary += `\n📁 Coverage reports available in workflow artifacts.\n`;
+              } else {
+                coverageSummary += 'Coverage reports generated. Check workflow artifacts for details.\n';
+              }
+            } catch (error) {
+              coverageSummary += 'Coverage reports generated. Check workflow artifacts for details.\n';
+            }
+            
+            // Find existing coverage comment
+            const { data: comments } = await github.rest.issues.listComments({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              issue_number: context.issue.number,
+            });
+            
+            const botComment = comments.find(comment => 
+              comment.user.type === 'Bot' && 
+              comment.body.includes('📊 Test Coverage Summary')
+            );
+            
+            if (botComment) {
+              await github.rest.issues.updateComment({
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                comment_id: botComment.id,
+                body: coverageSummary
+              });
+            } else {
+              await github.rest.issues.createComment({
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                issue_number: context.issue.number,
+                body: coverageSummary
+              });
+            }
 
