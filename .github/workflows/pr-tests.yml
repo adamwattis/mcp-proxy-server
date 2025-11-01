@@ -46,14 +46,12 @@ jobs:
 
       - name: Download base branch coverage
         id: base-coverage
-        uses: actions/download-artifact@v4
+        uses: dawidd6/action-download-artifact@v3
         with:
           name: coverage-report-${{ github.base_ref }}
           path: base-coverage/
-          github-token: ${{ secrets.GITHUB_TOKEN }}
-          run-id: ${{ github.event.pull_request.base.sha }}
-          run-attempt: 1
-          if-no-artifact-found: ignore
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          if_no_artifact_found: ignore
         continue-on-error: true
 
       - name: Extract base coverage values
