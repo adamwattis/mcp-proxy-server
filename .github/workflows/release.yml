@@ -39,6 +39,16 @@ jobs:
       - name: Run tests
         run: npm test
 
+      - name: Run tests with coverage
+        run: npm run test:cov
+
+      - name: Upload coverage reports
+        uses: actions/upload-artifact@v4
+        with:
+          name: coverage-report-${{ github.ref_name }}
+          path: coverage/
+          retention-days: 30
+
       - name: Configure npm for GitHub Packages
         run: |
           echo "@growthspace-engineering:registry=https://npm.pkg.github.com" >> .npmrc
