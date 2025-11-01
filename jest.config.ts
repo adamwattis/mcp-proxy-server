@@ -14,6 +14,9 @@ const config: Config = {
       'ts-jest',
       {
         useESM: true,
+        tsconfig: {
+          isolatedModules: true,
+        },
       },
     ],
   },
@@ -24,8 +27,13 @@ const config: Config = {
     '!src/**/*.test.ts',
   ],
   coverageDirectory: 'coverage',
-  coverageReporters: ['text', 'lcov', 'html'],
+  coverageReporters: ['text', 'lcov', 'html', 'json-summary'],
   moduleFileExtensions: ['ts', 'js', 'json'],
+  globals: {
+    'ts-jest': {
+      useESM: true,
+    },
+  },
 };
 
 export default config;

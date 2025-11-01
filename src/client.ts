@@ -3,6 +3,7 @@ import { SSEClientTransport } from '@modelcontextprotocol/sdk/client/sse.js';
 import { StdioClientTransport } from '@modelcontextprotocol/sdk/client/stdio.js';
 import { Transport } from '@modelcontextprotocol/sdk/shared/transport.js';
 import { ServerConfig } from './config.js';
+import { HTTPClientTransport } from './http-transport.js';
 
 const sleep = (time: number) => new Promise<void>(resolve => setTimeout(() => resolve(), time))
 export interface ConnectedClient {
@@ -16,7 +17,12 @@ const createClient = (server: ServerConfig): { client: Client | undefined, trans
   let transport: Transport | null = null
   try {
     if (server.transport.type === 'sse') {
-      transport = new SSEClientTransport(new URL(server.transport.url));
+      // Use custom HTTP transport if headers are provided, otherwise use standard SSE transport
+      if (server.transport.headers && Object.keys(server.transport.headers).length > 0) {
+        transport = new HTTPClientTransport(new URL(server.transport.url), server.transport.headers);
+      } else {
+        transport = new SSEClientTransport(new URL(server.transport.url));
+      }
     } else {
       transport = new StdioClientTransport({
         command: server.transport.command,

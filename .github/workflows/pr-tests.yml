@@ -27,12 +27,195 @@ jobs:
         run: npm test
 
       - name: Run tests with coverage
-        run: npm run test:cov
+        id: pr-coverage
+        run: |
+          npm run test:cov
+          
+          # Extract coverage percentages
+          if [ -f coverage/coverage-summary.json ]; then
+            PR_STATEMENTS=$(node -e "const s=require('./coverage/coverage-summary.json'); console.log(s.total.statements.pct || 0)")
+            PR_BRANCHES=$(node -e "const s=require('./coverage/coverage-summary.json'); console.log(s.total.branches.pct || 0)")
+            PR_FUNCTIONS=$(node -e "const s=require('./coverage/coverage-summary.json'); console.log(s.total.functions.pct || 0)")
+            PR_LINES=$(node -e "const s=require('./coverage/coverage-summary.json'); console.log(s.total.lines.pct || 0)")
+            
+            echo "pr_statements=$PR_STATEMENTS" >> $GITHUB_OUTPUT
+            echo "pr_branches=$PR_BRANCHES" >> $GITHUB_OUTPUT
+            echo "pr_functions=$PR_FUNCTIONS" >> $GITHUB_OUTPUT
+            echo "pr_lines=$PR_LINES" >> $GITHUB_OUTPUT
+          fi
+
+      - name: Download base branch coverage
+        id: base-coverage
+        uses: dawidd6/action-download-artifact@v3
+        with:
+          name: coverage-report-${{ github.base_ref }}
+          path: base-coverage/
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          if_no_artifact_found: ignore
+        continue-on-error: true
+
+      - name: Extract base coverage values
+        id: base-values
+        run: |
+          if [ -f base-coverage/coverage-summary.json ]; then
+            BASE_STATEMENTS=$(node -e "const s=require('./base-coverage/coverage-summary.json'); console.log(s.total.statements.pct || 0)")
+            BASE_BRANCHES=$(node -e "const s=require('./base-coverage/coverage-summary.json'); console.log(s.total.branches.pct || 0)")
+            BASE_FUNCTIONS=$(node -e "const s=require('./base-coverage/coverage-summary.json'); console.log(s.total.functions.pct || 0)")
+            BASE_LINES=$(node -e "const s=require('./base-coverage/coverage-summary.json'); console.log(s.total.lines.pct || 0)")
+            
+            echo "base_statements=$BASE_STATEMENTS" >> $GITHUB_OUTPUT
+            echo "base_branches=$BASE_BRANCHES" >> $GITHUB_OUTPUT
+            echo "base_functions=$BASE_FUNCTIONS" >> $GITHUB_OUTPUT
+            echo "base_lines=$BASE_LINES" >> $GITHUB_OUTPUT
+            echo "has_base=true" >> $GITHUB_OUTPUT
+          else
+            echo "base_statements=0" >> $GITHUB_OUTPUT
+            echo "base_branches=0" >> $GITHUB_OUTPUT
+            echo "base_functions=0" >> $GITHUB_OUTPUT
+            echo "base_lines=0" >> $GITHUB_OUTPUT
+            echo "has_base=false" >> $GITHUB_OUTPUT
+          fi
+
+      - name: Generate coverage summary with diff
+        run: |
+          echo "## 📊 Test Coverage Summary" >> $GITHUB_STEP_SUMMARY
+          echo "" >> $GITHUB_STEP_SUMMARY
+          
+          if [ -f coverage/coverage-summary.json ]; then
+            HAS_BASE="${{ steps.base-values.outputs.has_base }}"
+            
+            if [ "$HAS_BASE" = "true" ]; then
+              echo "### Overall Coverage" >> $GITHUB_STEP_SUMMARY
+              echo "" >> $GITHUB_STEP_SUMMARY
+              echo "| Metric | Base (${{ github.base_ref }}) | PR | Change |" >> $GITHUB_STEP_SUMMARY
+              echo "|--------|------------------------|----|----|" >> $GITHUB_STEP_SUMMARY
+              
+              # Calculate diffs and format table
+              node -e "
+                const pr = require('./coverage/coverage-summary.json').total;
+                const base = {
+                  statements: parseFloat('${{ steps.base-values.outputs.base_statements }}'),
+                  branches: parseFloat('${{ steps.base-values.outputs.base_branches }}'),
+                  functions: parseFloat('${{ steps.base-values.outputs.base_functions }}'),
+                  lines: parseFloat('${{ steps.base-values.outputs.base_lines }}')
+                };
+                
+                const formatChange = (prVal, baseVal) => {
+                  const diff = prVal - baseVal;
+                  const sign = diff >= 0 ? '+' : '';
+                  const emoji = diff > 0 ? '🟢' : diff < 0 ? '🔴' : '⚪';
+                  return \`\${emoji} \${sign}\${diff.toFixed(2)}%\`;
+                };
+                
+                console.log(\`| **Statements** | \${base.statements.toFixed(2)}% | \${pr.statements.pct.toFixed(2)}% | \${formatChange(pr.statements.pct, base.statements)} |\`);
+                console.log(\`| **Branches** | \${base.branches.toFixed(2)}% | \${pr.branches.pct.toFixed(2)}% | \${formatChange(pr.branches.pct, base.branches)} |\`);
+                console.log(\`| **Functions** | \${base.functions.toFixed(2)}% | \${pr.functions.pct.toFixed(2)}% | \${formatChange(pr.functions.pct, base.functions)} |\`);
+                console.log(\`| **Lines** | \${base.lines.toFixed(2)}% | \${pr.lines.pct.toFixed(2)}% | \${formatChange(pr.lines.pct, base.lines)} |\`);
+              " >> $GITHUB_STEP_SUMMARY
+            else
+              echo "### Overall Coverage" >> $GITHUB_STEP_SUMMARY
+              echo "" >> $GITHUB_STEP_SUMMARY
+              echo "| Metric | Coverage |" >> $GITHUB_STEP_SUMMARY
+              echo "|--------|----------|" >> $GITHUB_STEP_SUMMARY
+              node -e "const s=require('./coverage/coverage-summary.json'); const t=s.total; console.log(\`| **Statements** | \${t.statements.pct}% |\`); console.log(\`| **Branches** | \${t.branches.pct}% |\`); console.log(\`| **Functions** | \${t.functions.pct}% |\`); console.log(\`| **Lines** | \${t.lines.pct}% |\`);" >> $GITHUB_STEP_SUMMARY
+              echo "" >> $GITHUB_STEP_SUMMARY
+              echo "ℹ️ Base branch coverage not available yet (first PR or base branch hasn't run coverage). Showing PR coverage only." >> $GITHUB_STEP_SUMMARY
+            fi
+          fi
+          
+          echo "" >> $GITHUB_STEP_SUMMARY
+          echo "📁 Coverage reports available in the artifacts below." >> $GITHUB_STEP_SUMMARY
 
       - name: Upload coverage reports
-        uses: codecov/codecov-action@v4
+        uses: actions/upload-artifact@v4
         with:
-          token: ${{ secrets.CODECOV_TOKEN }}
-          files: ./coverage/lcov.info
-          fail_ci_if_error: false
+          name: coverage-report-pr-${{ github.event.pull_request.number }}
+          path: coverage/
+          retention-days: 7
 
+      - name: Comment PR with coverage diff
+        if: github.event_name == 'pull_request'
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const fs = require('fs');
+            const path = require('path');
+            
+            // Read coverage summary
+            let coverageSummary = '## 📊 Test Coverage Summary\n\n';
+            
+            try {
+              const coveragePath = path.join(process.cwd(), 'coverage');
+              
+              if (fs.existsSync(path.join(coveragePath, 'coverage-summary.json'))) {
+                const prSummary = JSON.parse(fs.readFileSync(path.join(coveragePath, 'coverage-summary.json'), 'utf8'));
+                const prTotals = prSummary.total;
+                
+                // Check if base coverage exists
+                const baseCoveragePath = path.join(process.cwd(), 'base-coverage');
+                const hasBase = fs.existsSync(path.join(baseCoveragePath, 'coverage-summary.json'));
+                
+                if (hasBase) {
+                  const baseSummary = JSON.parse(fs.readFileSync(path.join(baseCoveragePath, 'coverage-summary.json'), 'utf8'));
+                  const baseTotals = baseSummary.total;
+                  
+                  const formatChange = (prVal, baseVal) => {
+                    const diff = prVal - baseVal;
+                    const sign = diff >= 0 ? '+' : '';
+                    const emoji = diff > 0 ? '🟢' : diff < 0 ? '🔴' : '⚪';
+                    return `${emoji} ${sign}${diff.toFixed(2)}%`;
+                  };
+                  
+                  coverageSummary += `### Overall Coverage\n\n`;
+                  coverageSummary += `| Metric | Base (${{ github.base_ref }}) | PR | Change |\n`;
+                  coverageSummary += `|--------|------------------------|----|----|\n`;
+                  coverageSummary += `| **Statements** | ${baseTotals.statements.pct.toFixed(2)}% | ${prTotals.statements.pct.toFixed(2)}% | ${formatChange(prTotals.statements.pct, baseTotals.statements.pct)} |\n`;
+                  coverageSummary += `| **Branches** | ${baseTotals.branches.pct.toFixed(2)}% | ${prTotals.branches.pct.toFixed(2)}% | ${formatChange(prTotals.branches.pct, baseTotals.branches.pct)} |\n`;
+                  coverageSummary += `| **Functions** | ${baseTotals.functions.pct.toFixed(2)}% | ${prTotals.functions.pct.toFixed(2)}% | ${formatChange(prTotals.functions.pct, baseTotals.functions.pct)} |\n`;
+                  coverageSummary += `| **Lines** | ${baseTotals.lines.pct.toFixed(2)}% | ${prTotals.lines.pct.toFixed(2)}% | ${formatChange(prTotals.lines.pct, baseTotals.lines.pct)} |\n`;
+                } else {
+                  coverageSummary += `### Overall Coverage\n\n`;
+                  coverageSummary += `| Metric | Coverage |\n`;
+                  coverageSummary += `|--------|----------|\n`;
+                  coverageSummary += `| **Statements** | ${prTotals.statements.pct}% |\n`;
+                  coverageSummary += `| **Branches** | ${prTotals.branches.pct}% |\n`;
+                  coverageSummary += `| **Functions** | ${prTotals.functions.pct}% |\n`;
+                  coverageSummary += `| **Lines** | ${prTotals.lines.pct}% |\n`;
+                  coverageSummary += `\nℹ️ Base branch coverage not available yet (first PR or base branch hasn't run coverage). Showing PR coverage only.\n`;
+                }
+                
+                coverageSummary += `\n📁 Coverage reports available in workflow artifacts.\n`;
+              } else {
+                coverageSummary += 'Coverage reports generated. Check workflow artifacts for details.\n';
+              }
+            } catch (error) {
+              coverageSummary += 'Coverage reports generated. Check workflow artifacts for details.\n';
+            }
+            
+            // Find existing coverage comment
+            const { data: comments } = await github.rest.issues.listComments({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              issue_number: context.issue.number,
+            });
+            
+            const botComment = comments.find(comment => 
+              comment.user.type === 'Bot' && 
+              comment.body.includes('📊 Test Coverage Summary')
+            );
+            
+            if (botComment) {
+              await github.rest.issues.updateComment({
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                comment_id: botComment.id,
+                body: coverageSummary
+              });
+            } else {
+              await github.rest.issues.createComment({
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                issue_number: context.issue.number,
+                body: coverageSummary
+              });
+            }
