@@ -7,3 +7,7 @@ config.json
 
 # LSMCP cache
 .lsmcp/cache/
+
+# Coverage reports
+coverage/
+.nyc_output/
