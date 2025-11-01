@@ -20,7 +20,8 @@
       {
         "npmPublish": true,
         "pkgRoot": ".",
-        "registry": "https://npm.pkg.github.com"
+        "registry": "https://npm.pkg.github.com",
+        "npmPublishRegistry": "https://npm.pkg.github.com"
       }
     ],
     [
