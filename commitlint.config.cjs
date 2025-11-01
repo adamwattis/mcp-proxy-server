@@ -15,7 +15,8 @@ module.exports = {
       'build',
       'ci',
       'test',
-      'audit'
+      'audit',
+      'release'
     ]]
   }
 };
